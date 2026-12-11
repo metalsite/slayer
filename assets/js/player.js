@@ -187,14 +187,6 @@
           (isCurrent && (playing || wantPlay) ? "Pausar " : "Ouvir ") + row.title);
       }
     });
-    if(anthemBtns){
-      anthemBtns.forEach(function(rec){
-        var isCurrent = !!(current && rec.albumIdx === current.albumIdx && rec.trackIdx === current.trackIdx);
-        var state = isCurrent && isLoading && wantPlay ? "loading"
-                  : isCurrent && (playing || wantPlay) ? "pause" : "play";
-        setBtn(rec.btn, state, rec.title);
-      });
-    }
     updateHeader();
   }
   function slowConnection(){
@@ -331,42 +323,6 @@
   });
   /* Hook usado pelo videos.js: abrir um videoclipe pausa o áudio global. */
   window.SLAYER_PAUSE_AUDIO = function(){ if(wantPlay && !audio.paused) pauseAudio(); };
-  /* Hook público: toca uma faixa pelo título do álbum e da faixa,
-     trocando de aba/álbum na discografia se preciso. Usado pelos
-     botões de play da seção Hinos Essenciais e pelas fichas do
-     Behind the Lyrics. */
-  window.SLAYER_PLAY_TRACK = function(albumTitle, trackTitle){
-    var ai = -1, ti = -1;
-    albums.forEach(function(a, i){
-      if(a.t !== albumTitle) return;
-      ai = i;
-      (a.tracks || []).forEach(function(tr, j){ if(tr[0] === trackTitle) ti = j; });
-    });
-    if(ai < 0 || ti < 0) return;
-    var album = albums[ai];
-    if(currentCat !== album.cat){
-      currentCat = album.cat;
-      Array.prototype.forEach.call(tabBtns, function(b){
-        b.setAttribute("aria-selected", b.getAttribute("data-cat") === currentCat ? "true" : "false");
-      });
-    }
-    if(currentIdx !== ai) pick(ai);
-    selectTrack(ai, ti);
-  };
-  /* Botões de play da seção Hinos Essenciais */
-  var anthemBtns = [];
-  Array.prototype.forEach.call(document.querySelectorAll(".anthem-play"), function(btn){
-    var albumTitle = btn.getAttribute("data-album"), trackTitle = btn.getAttribute("data-track");
-    var ai = -1, ti = -1;
-    albums.forEach(function(a, i){
-      if(a.t !== albumTitle) return;
-      ai = i;
-      (a.tracks || []).forEach(function(tr, j){ if(tr[0] === trackTitle) ti = j; });
-    });
-    if(ai < 0 || ti < 0) return;
-    anthemBtns.push({btn: btn, albumIdx: ai, trackIdx: ti, title: trackTitle});
-    btn.addEventListener("click", function(){ window.SLAYER_PLAY_TRACK(albumTitle, trackTitle); });
-  });
   hpPlay.addEventListener("click", toggleHeader);
   hpNext.addEventListener("click", function(){ nextTrack(false); });
   hpPrev.addEventListener("click", prevTrack);
