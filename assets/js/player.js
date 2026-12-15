@@ -1,8 +1,9 @@
 /* ============================================================
    SLAYER — player.js
-   Player global do topo (play/pause, anterior, próximo,
-   progresso, tempo, volume e avanço automático dentro do
-   álbum), renderização da discografia a partir dos dados de
+   Player global do topo (capa do álbum, play/pause, anterior,
+   próximo, progresso, tempo, volume e avanço automático de
+   faixa em faixa e de álbum em álbum, pulando os sem áudio),
+   renderização da discografia a partir dos dados de
    discografia.js, contagem regressiva, linha do tempo,
    lista de videoclipes e animações de rolagem.
    Carregar depois de discografia.js e videos.js.
@@ -73,6 +74,7 @@
   var nextAudio = new Audio();
   nextAudio.preload = "metadata";
   var hpBox = document.getElementById("hplayer"),
+      hpCover = document.getElementById("hp-cover"),
       hpPlay = document.getElementById("hp-play"),
       hpPrev = document.getElementById("hp-prev"),
       hpNext = document.getElementById("hp-next"),
@@ -123,7 +125,7 @@
     (a.tracks || []).forEach(function(tr, idx){
       var src = trackSrc(a, idx);
       if(src) q.push({albumIdx: albumIdx, trackIdx: idx, title: tr[0],
-                       album: a.t, durationText: tr[1] || "", src: src});
+                       album: a.t, cover: a.img, durationText: tr[1] || "", src: src});
     });
     return q;
   }
@@ -152,6 +154,13 @@
       hpTrack.title = "";
     }
     hpAlbum.title = hpAlbum.textContent;
+    /* Capa no player: a do álbum da faixa atual; sem faixa selecionada,
+       a do álbum aberto na discografia. */
+    var coverSrc = current ? current.cover
+                 : (currentIdx >= 0 && albums[currentIdx] ? albums[currentIdx].img : "");
+    var coverAlbum = current ? current.album : displayedAlbumTitle;
+    if(coverSrc && hpCover.getAttribute("src") !== coverSrc) hpCover.src = coverSrc;
+    hpCover.alt = coverAlbum ? "Capa do álbum " + coverAlbum : "";
     var state = isLoading && wantPlay ? "loading" : playing || (wantPlay && current) ? "pause" : "play";
     hpPlay.innerHTML = state === "pause" ? ICON_PAUSE : state === "loading" ? ICON_LOADING : ICON_PLAY;
     var label = state === "pause" ? "Pausar" : state === "loading" ? "Carregando faixa" : "Tocar";
@@ -206,9 +215,23 @@
     loadedSrc = src;
     audio.load();
   }
+  /* Próximo álbum da discografia (na ordem da lista) que tenha áudio,
+     pulando faixas e álbuns sem fonte confirmada — sem inventar links.
+     dir = 1 avança, dir = -1 volta. Null quando não há outro álbum. */
+  function albumWithAudio(fromIdx, dir){
+    for(var i = fromIdx + dir; i >= 0 && i < albums.length; i += dir){
+      var q = buildQueue(i);
+      if(q.length) return {albumIdx: i, queue: q};
+    }
+    return null;
+  }
   function warmNext(){
     if(slowConnection()) return;
     var nxt = queue[queuePos + 1];
+    if(!nxt && current){
+      var nextAlbum = albumWithAudio(current.albumIdx, 1);
+      if(nextAlbum) nxt = nextAlbum.queue[0];
+    }
     if(nxt && nextAudio.src !== nxt.src){ nextAudio.src = nxt.src; nextAudio.load(); }
   }
   function playCurrent(){
@@ -268,12 +291,36 @@
       if(queue[i].trackIdx === trackIdx){ playQueueAt(i); return; }
     }
   }
+  /* Troca para outro álbum com áudio e toca a faixa indicada, abrindo
+     esse álbum na discografia (sem rolar a página) para o destaque da
+     faixa acompanhar a reprodução. */
+  function playAlbumAt(found, pos){
+    queue = found.queue;
+    queuePos = pos;
+    current = queue[pos];
+    if(currentCat !== albums[found.albumIdx].cat){
+      currentCat = albums[found.albumIdx].cat;
+      Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function(b){
+        b.setAttribute("aria-selected", b.getAttribute("data-cat") === currentCat ? "true" : "false");
+      });
+    }
+    pick(found.albumIdx);
+    hpStatus.textContent = "Tocando " + current.title + ", de " + current.album + ".";
+    playCurrent();
+    syncTrackUI();
+  }
   function nextTrack(auto){
     if(!current) return;
     if(queuePos + 1 < queue.length){ playQueueAt(queuePos + 1); return; }
+    /* Fim do álbum: segue para o próximo álbum com áudio da discografia.
+       No último álbum com áudio, para — sem inventar faixa nem link. */
+    var nextAlbum = albumWithAudio(current.albumIdx, 1);
+    if(nextAlbum){ playAlbumAt(nextAlbum, 0); return; }
     wantPlay = false;
     isLoading = false;
-    if(auto) hpStatus.textContent = "Fim do álbum " + current.album + ".";
+    hpStatus.textContent = auto
+      ? "Fim de " + current.album + ", o último álbum com áudio da discografia."
+      : "Não há próximo álbum com áudio depois de " + current.album + ".";
     syncTrackUI();
   }
   function prevTrack(){
@@ -284,6 +331,8 @@
       return;
     }
     if(queuePos > 0){ playQueueAt(queuePos - 1); return; }
+    var prevAlbum = albumWithAudio(current.albumIdx, -1);
+    if(prevAlbum){ playAlbumAt(prevAlbum, prevAlbum.queue.length - 1); return; }
     if(loadedSrc === current.src) audio.currentTime = 0;
     syncTrackUI();
   }
@@ -363,7 +412,7 @@
       var b = document.createElement("button");
       b.type = "button";
       b.setAttribute("aria-pressed", i===currentIdx ? "true" : "false");
-      b.setAttribute("aria-label", a.t + " (" + a.y + "), " + a.label + " — ver capa e tracklist");
+      b.setAttribute("aria-label", a.t + " (" + a.y + "), " + a.label + " — abrir a tracklist");
       var wrap = document.createElement("span"); wrap.className = "coverwrap";
       var img = document.createElement("img");
       img.src = a.img;
@@ -376,11 +425,11 @@
       var t = document.createElement("span"); t.className = "t"; t.textContent = a.t;
       var l = document.createElement("span"); l.className = "label"; l.textContent = a.label;
       b.appendChild(wrap); b.appendChild(y); b.appendChild(t); b.appendChild(l);
-      b.addEventListener("click",function(){ pick(i); });
+      b.addEventListener("click",function(){ pick(i, true); });
       albBox.appendChild(b);
     });
   }
-  function pick(i){
+  function pick(i, scrollToTracklist){
     /* Trocar de álbum/aba NÃO interrompe a reprodução: o player vive no
        cabeçalho, fora desta seção. Só o videoclipe aberto é fechado,
        porque ele fica dentro da tracklist que será redesenhada. */
@@ -401,6 +450,7 @@
     var playableCount = 0;
     if(a.tracks && a.tracks.length){
       alHead.textContent = "Tracklist — " + a.tracks.length + " faixas";
+      var albumHasAudio = a.tracks.some(function(tr, idx){ return !!trackSrc(a, idx); });
       a.tracks.forEach(function(tr, idx){
         var li = document.createElement("li");
         var src = trackSrc(a, idx);
@@ -477,6 +527,17 @@
           name.textContent = tr[0];
           li.appendChild(name);
         }
+        if(!src && albumHasAudio){
+          /* Faixa sem áudio confirmado num álbum que tem áudio (ex.:
+             "Sick Boy"): aviso honesto no lugar do botão de play.
+             Álbum inteiro sem áudio recebe o aviso único abaixo da
+             tracklist, sem repetir o selo em todas as faixas. */
+          li.classList.add("no-audio");
+          var noAudio = document.createElement("span");
+          noAudio.className = "chip chip-noaudio";
+          noAudio.textContent = "Áudio indisponível";
+          li.appendChild(noAudio);
+        }
         var eq = document.createElement("span");
         eq.className = "eq";
         eq.setAttribute("aria-hidden", "true");
@@ -520,6 +581,20 @@
     }
     syncTrackUI();
     renderGrid();
+    /* Clique numa capa: desce suavemente até a tracklist do álbum e
+       destaca o painel (scroll-margin no CSS impede o cabeçalho fixo
+       de cobrir o título). Não começa a tocar sozinho. */
+    if(scrollToTracklist){
+      var panel = document.getElementById("album-panel");
+      if(panel){
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        panel.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        panel.classList.remove("flash");
+        void panel.offsetWidth;
+        panel.classList.add("flash");
+        setTimeout(function(){ panel.classList.remove("flash"); }, 1700);
+      }
+    }
   }
   var tabBtns = document.querySelectorAll("#tabs button");
   Array.prototype.forEach.call(tabBtns,function(btn){
