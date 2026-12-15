@@ -22,6 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#topo" aria-label="Slayer — voltar ao topo"><img src="assets/img/logo-slayer.png" alt="Slayer" width="1080" height="630" /></a>
     <div class="hplayer" id="hplayer" role="region" aria-label="Player de áudio">
+      <img class="hp-cover" id="hp-cover" src="assets/img/capa-reign-in-blood.jpg" alt="Capa do álbum Reign in Blood" width="500" height="500" />
       <button type="button" class="hp-btn" id="hp-prev" aria-label="Faixa anterior" title="Faixa anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h2.2v11H3zM13.5 2.5v11L6 8z"/></svg></button>
       <button type="button" class="hp-btn main" id="hp-play" aria-label="Tocar" title="Tocar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg></button>
       <button type="button" class="hp-btn" id="hp-next" aria-label="Próxima faixa" title="Próxima faixa"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.8 2.5H13v11h-2.2zM2.5 2.5v11L10 8z"/></svg></button>
@@ -159,14 +160,14 @@
 <section id="discografia">
   <div class="wrap reveal">
     <h2>Discografia</h2>
-    <p class="lede">Doze álbuns de estúdio, nenhuma balada. Selecione uma capa para abrir a tracklist completa, com a duração de cada faixa — e use as abas para os registros ao vivo, o EP clássico e a coletânea definitiva. De <em>Show No Mercy</em> (1983) a <em>World Painted Blood</em> (2009), o botão vermelho ao lado de cada faixa toca o MP3 da música no player fixo do topo. Faixas marcadas com <strong>▶ vídeo</strong> têm videoclipe oficial, que abre incorporado logo abaixo da faixa.</p>
+    <p class="lede">Doze álbuns de estúdio, nenhuma balada. Toque numa capa para descer até a tracklist completa daquele álbum, com a duração de cada faixa — e use as abas para os registros ao vivo, o EP clássico e a coletânea definitiva. De <em>Show No Mercy</em> (1983) a <em>World Painted Blood</em> (2009), o botão vermelho ao lado de cada faixa toca o MP3 da música no player fixo do topo. Faixas marcadas com <strong>▶ vídeo</strong> têm videoclipe oficial, que abre incorporado logo abaixo da faixa.</p>
     <div class="tabs" id="tabs" role="tablist" aria-label="Categorias da discografia">
       <button type="button" role="tab" data-cat="estudio" aria-selected="true">Álbuns de estúdio</button>
       <button type="button" role="tab" data-cat="aovivo" aria-selected="false">Ao vivo</button>
       <button type="button" role="tab" data-cat="coletaneas" aria-selected="false">Coletâneas e EPs</button>
     </div>
     <div class="albums" id="albums" role="group" aria-label="Álbuns"></div>
-    <div class="album-panel" aria-live="polite">
+    <div class="album-panel" id="album-panel" aria-live="polite">
       <img class="cover" id="al-cover" src="assets/img/capa-reign-in-blood.jpg" alt="Capa oficial do álbum Reign in Blood (1986), do Slayer" />
       <div>
         <h3><span class="y" id="al-year"></span> · <span id="al-title"></span></h3>
@@ -328,7 +329,7 @@
 
 <footer>
   <div class="wrap">
-    <div class="cond" style="font-weight:700;color:var(--ink)">Slayer</div>
+    <img class="foot-logo" src="assets/img/logo-slayer.png" alt="Slayer" width="1080" height="630" />
     <div class="official" aria-label="Canais oficiais da banda">
       <a href="https://www.slayer.net" target="_blank" rel="noopener">Site oficial</a>
       <a href="https://www.facebook.com/slayer" target="_blank" rel="noopener">Facebook</a>
