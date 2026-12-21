@@ -22,23 +22,8 @@
     setTimeout(showAll,2500);
   } else { showAll(); }
 
-  var alvo = new Date("2026-12-17T21:05:00-03:00").getTime();
-  var el = {d:document.getElementById("cd-d"),h:document.getElementById("cd-h"),
-            m:document.getElementById("cd-m"),s:document.getElementById("cd-s")};
-  function pad(n){ return (n<10?"0":"")+n; }
-  function tick(){
-    var diff = alvo - Date.now();
-    if(diff <= 0){
-      el.d.textContent = el.h.textContent = el.m.textContent = el.s.textContent = "00";
-      document.getElementById("showline").innerHTML = "É hoje: <strong>Reign in Blood na íntegra</strong> no Nubank Parque, em São Paulo.";
-      return;
-    }
-    el.d.textContent = Math.floor(diff/864e5);
-    el.h.textContent = pad(Math.floor(diff/36e5)%24);
-    el.m.textContent = pad(Math.floor(diff/6e4)%60);
-    el.s.textContent = pad(Math.floor(diff/1e3)%60);
-  }
-  tick(); setInterval(tick,1000);
+  /* Show de 17/12/2026 já realizado: o hero mostra os números da noite,
+     sem contagem regressiva. */
 
   var yearsBox = document.getElementById("years");
   var tlY = document.getElementById("tl-year"), tlT = document.getElementById("tl-title"), tlX = document.getElementById("tl-text");
@@ -609,6 +594,53 @@
     });
   });
   pick(2);
+
+  /* Faixa de abertura escolhida pelo dono do site: "Raining Blood".
+     Ela já entra selecionada no player do topo (capa, álbum e destaque
+     na tracklist de Reign in Blood). Como os navegadores bloqueiam
+     autoplay com som, a reprodução começa no primeiro clique/toque do
+     visitante em qualquer lugar da página — uma única vez por visita.
+     Se esse primeiro clique for num botão de play, num vídeo ou num
+     controle do player, a escolha do visitante prevalece e nada é
+     forçado depois; pausar também nunca reinicia a faixa sozinho. */
+  (function armOpeningTrack(){
+    var albumIdx = -1, pos = -1, openingQueue = null;
+    albums.forEach(function(a, i){ if(a.t === "Reign in Blood") albumIdx = i; });
+    if(albumIdx < 0) return;
+    openingQueue = buildQueue(albumIdx);
+    openingQueue.forEach(function(item, i){ if(item.title === "Raining Blood") pos = i; });
+    if(pos < 0) return;
+    queue = openingQueue;
+    queuePos = pos;
+    current = queue[pos];
+    headerNote = "";
+    if(!slowConnection()) primeTrack(current.src, false);
+    syncTrackUI();
+    var consumed = false;
+    function firstInteraction(e){
+      if(consumed) return;
+      if(e.type === "pointerdown" && e.button > 0) return;
+      consumed = true;
+      document.removeEventListener("pointerdown", firstInteraction, true);
+      document.removeEventListener("touchstart", firstInteraction, true);
+      document.removeEventListener("click", firstInteraction, true);
+      var t = e.target;
+      var visitorChoice = !!(t && t.closest &&
+        t.closest("#hplayer, .play-btn, .track-title, .clip-btn, .chip-video, .video-panel, .sb-video-btn"));
+      if(visitorChoice || hasStarted || wantPlay || !audio.paused) return;
+      queue = openingQueue;
+      queuePos = pos;
+      current = queue[pos];
+      hpStatus.textContent = "Tocando " + current.title + ", de " + current.album + ".";
+      playCurrent();
+      syncTrackUI();
+    }
+    /* pointerdown/touchstart cobrem toque e sliders do player (que nem
+       sempre geram click); click cobre teclado e navegadores antigos. */
+    document.addEventListener("pointerdown", firstInteraction, true);
+    document.addEventListener("touchstart", firstInteraction, true);
+    document.addEventListener("click", firstInteraction, true);
+  })();
 
   /* Videoclipes: lista de atalhos que abre o álbum e expande o vídeo na
      tracklist — mesmo modelo do Pantera. Gerada a partir de OFFICIAL_VIDEOS,
