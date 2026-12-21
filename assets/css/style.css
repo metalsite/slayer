@@ -381,3 +381,12 @@
   @media (max-width:560px){.sb-photos{grid-template-columns:1fr}.sb-social{grid-template-columns:1fr}}
 
   .sb-video-btn[hidden],.sb-frame[hidden]{display:none!important}
+
+  /* ===== Botão voltar ao topo — águia desenhada (Gemini) ===== */
+  .back-to-top{position:fixed;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:40;width:64px;height:64px;padding:0;border:2px solid var(--blood);border-radius:50%;background:#000;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 22px #000000b3,0 0 0 1px #000;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease,visibility .25s ease,border-color .2s ease}
+  .back-to-top img{width:88%;height:88%;object-fit:contain;border-radius:50%}
+  .back-to-top.show{opacity:1;visibility:visible;transform:translateY(0)}
+  .back-to-top.show:hover{transform:translateY(-4px);border-color:var(--red-bright)}
+  @media (max-width:640px){
+    .back-to-top{right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:56px;height:56px}
+  }
