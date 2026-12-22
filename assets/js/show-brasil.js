@@ -124,8 +124,10 @@
     if(lbNext) lbNext.disabled = i === -1 || i >= list.length - 1;
   }
 
-  /* ---------- fotos ampliáveis (mesmo lightbox, com crédito) ---------- */
-  var photoBtns = Array.prototype.slice.call(document.querySelectorAll(".photo-btn"));
+  /* ---------- fotos ampliáveis (mesmo lightbox, com crédito) ----------
+     Clique delegado no documento: qualquer .photo-btn (hero do show,
+     fotos da noite, história, arquivo) abre o lightbox com a foto
+     grande, o crédito do fotógrafo e o link da publicação original. */
   function openPhoto(btn){
     if(!lb) return;
     var img = btn.querySelector("img");
@@ -156,8 +158,9 @@
     var closeBtn = lb.querySelector(".sb-lb-close");
     if(closeBtn) closeBtn.focus();
   }
-  photoBtns.forEach(function(btn){
-    btn.addEventListener("click", function(){ openPhoto(btn); });
+  document.addEventListener("click", function(ev){
+    var btn = ev.target && ev.target.closest ? ev.target.closest(".photo-btn") : null;
+    if(btn) openPhoto(btn);
   });
 
   items().forEach(function(el){
