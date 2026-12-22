@@ -487,8 +487,11 @@
   .hino-txt strong{display:block;font-size:1.05rem;line-height:1.2}
   .hino-txt small{color:var(--muted)}
   /* Fotos clicáveis */
-  .photo-btn{display:block;width:100%;padding:0;border:0;background:#000;cursor:zoom-in}
+  .photo-btn{position:relative;display:block;width:100%;padding:0;border:0;background:#000;cursor:zoom-in}
   .photo-btn img{width:100%}
+  .photo-btn::after{content:"⤢ Ampliar";position:absolute;right:10px;bottom:10px;background:#000000d9;color:#fff;border:1px solid #ffffff40;font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:.8rem;padding:4px 10px;pointer-events:none}
+  .photo-btn:hover::after,.photo-btn:focus-visible::after{background:var(--red);border-color:#ff5961}
+  .photo-btn:focus-visible{outline:3px solid var(--red-bright);outline-offset:-3px}
   .sb-lb-box.is-photo .sb-lb-stage{aspect-ratio:auto;background:#000}
   .sb-lb-photo{width:100%;height:auto;max-height:72dvh;object-fit:contain}
   /* Levantamento recolhido */
@@ -512,7 +515,8 @@
   .cover-badge{background:#000000d9;color:#fff;font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.08em;font-size:.8rem;padding:3px 9px;border:1px solid #ffffff40}
   .cover-badge.video{color:#ff9c9c;border-color:#c1111f99}
   .cover-badge.muted{color:var(--muted)}
-  .era-filters{margin-top:10px}
+  .era-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+  .era-label{font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#ff8f96;font-size:.95rem;margin-right:2px}
   .album-panel{border:1px solid var(--line)}
   .album-panel h3:focus{outline:none;color:#ff8f96}
   #album-play{margin:14px 0 4px}
@@ -546,11 +550,15 @@
   .years button{min-height:48px;border:1px solid #ffffff40}
   .story-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
   .story{border:1px solid var(--line);background:var(--panel);padding:6px 18px 14px}
-  .story summary{cursor:pointer;padding:12px 0;min-height:48px;list-style:none}
-  .story summary::-webkit-details-marker{display:none}
-  .story summary span{font-family:"Metal Mania",serif;font-size:1.35rem;text-transform:uppercase;display:block;line-height:1.1}
-  .story summary small{color:var(--muted);font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.12em;font-weight:600}
-  .story summary:hover span{color:var(--red-bright)}
+  .story-h{margin:0;font-size:inherit}
+  .story-toggle{position:relative;display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);cursor:pointer;padding:12px 34px 12px 0;min-height:48px;font-family:inherit}
+  .story-toggle::after{content:"+";position:absolute;right:2px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:2px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.15rem;font-weight:700;color:#ff8f96}
+  .story-toggle[aria-expanded="true"]::after{content:"−";background:var(--red);border-color:#ff5961;color:#fff}
+  .story-toggle span{font-family:"Metal Mania",serif;font-size:1.35rem;text-transform:uppercase;display:block;line-height:1.1}
+  .story-toggle small{color:var(--muted);font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.12em;font-weight:600}
+  .story-toggle:hover span{color:var(--red-bright)}
+  .story-toggle:focus-visible{outline:3px solid var(--red-bright);outline-offset:2px}
+  .story-body[hidden]{display:none}
   .story p{color:#e6e1d4;margin:0 0 12px;font-size:.98rem}
   .story-foot{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:.88rem}
   .story-play{background:var(--red);color:#fff;border:0;min-height:44px;padding:9px 18px;font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.12em;cursor:pointer}
