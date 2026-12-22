@@ -26,7 +26,7 @@
      sem contagem regressiva. */
 
   var yearsBox = document.getElementById("years");
-  var tlY = document.getElementById("tl-year"), tlT = document.getElementById("tl-title"), tlX = document.getElementById("tl-text");
+  var tlY = document.getElementById("tl-year"), tlT = document.getElementById("tl-title"), tlX = document.getElementById("tl-text"), tlF = document.getElementById("tl-source");
   timeline.forEach(function(item,i){
     var b = document.createElement("button");
     b.type = "button"; b.textContent = item.y; b.setAttribute("aria-pressed","false");
@@ -36,11 +36,12 @@
   function select(i){
     var item = timeline[i];
     tlY.textContent = item.y; tlT.textContent = item.t; tlX.textContent = item.x;
+    if(tlF) tlF.textContent = item.f ? "Fonte: " + item.f : "";
     Array.prototype.forEach.call(yearsBox.children,function(b,j){
       b.setAttribute("aria-pressed", j===i ? "true" : "false");
     });
   }
-  select(2);
+  select(4); /* 1986 — Reign in Blood */
 
   var albBox = document.getElementById("albums");
   var alY = document.getElementById("al-year"), alT = document.getElementById("al-title"),
@@ -48,7 +49,8 @@
       alCover = document.getElementById("al-cover"),
       alHead = document.getElementById("al-trackhead"), alTracks = document.getElementById("al-tracks"),
       alAudioSrc = document.getElementById("al-audiosrc");
-  var currentCat = "estudio", currentIdx = -1;
+  var currentCat = "estudio", currentIdx = -1, currentEra = "todas";
+  function eraOf(a){ var y = parseInt(a.y, 10); return y <= 1991 ? "classica" : y <= 2001 ? "meio" : "final"; }
 
   /* ===== PLAYER GLOBAL (cabeçalho fixo) =====
      Um único elemento de áudio, fora das seções de conteúdo. Trocar de
@@ -286,7 +288,9 @@
     if(currentCat !== albums[found.albumIdx].cat){
       currentCat = albums[found.albumIdx].cat;
       Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function(b){
-        b.setAttribute("aria-selected", b.getAttribute("data-cat") === currentCat ? "true" : "false");
+        var on = b.getAttribute("data-cat") === currentCat;
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
       });
     }
     pick(found.albumIdx);
@@ -392,8 +396,11 @@
 
   function renderGrid(){
     albBox.innerHTML = "";
+    var shown = 0;
     albums.forEach(function(a,i){
       if(a.cat !== currentCat) return;
+      if(currentEra !== "todas" && eraOf(a) !== currentEra) return;
+      shown++;
       var b = document.createElement("button");
       b.type = "button";
       b.setAttribute("aria-pressed", i===currentIdx ? "true" : "false");
@@ -406,6 +413,20 @@
       img.addEventListener("error",function(){ wrap.classList.add("noimg"); img.remove(); });
       var fb = document.createElement("span"); fb.className = "fallback"; fb.textContent = a.t;
       wrap.appendChild(img); wrap.appendChild(fb);
+      var playable = (a.tracks || []).filter(function(tr, ti){ return !!trackSrc(a, ti); }).length;
+      var hasClip = (a.tracks || []).some(function(tr){ return !!OFFICIAL_VIDEOS[a.t + "|" + tr[0]]; });
+      var badges = document.createElement("span"); badges.className = "cover-badges";
+      var b1 = document.createElement("span");
+      b1.className = "cover-badge" + (playable ? "" : " muted");
+      b1.textContent = playable ? "▶ " + playable + "/" + a.tracks.length + " áudio" : "sem áudio";
+      badges.appendChild(b1);
+      if(hasClip){
+        var b2 = document.createElement("span");
+        b2.className = "cover-badge video";
+        b2.textContent = "▶ vídeo";
+        badges.appendChild(b2);
+      }
+      wrap.appendChild(badges);
       var y = document.createElement("span"); y.className = "y"; y.textContent = a.y;
       var t = document.createElement("span"); t.className = "t"; t.textContent = a.t;
       var l = document.createElement("span"); l.className = "label"; l.textContent = a.label;
@@ -413,6 +434,9 @@
       b.addEventListener("click",function(){ pick(i, true); });
       albBox.appendChild(b);
     });
+    var eraStatus = document.getElementById("era-status");
+    if(eraStatus) eraStatus.textContent = currentEra === "todas" ? "" :
+      shown + (shown === 1 ? " álbum nesta era." : " álbuns nesta era.");
   }
   function pick(i, scrollToTracklist){
     /* Trocar de álbum/aba NÃO interrompe a reprodução: o player vive no
@@ -469,9 +493,10 @@
             "Assistir ao videoclipe oficial de " + tr[0] + " incorporado nesta página");
           titleBtn.textContent = tr[0];
           li.appendChild(titleBtn);
-          var badge = document.createElement("span");
+          var badge = document.createElement("button");
+          badge.type = "button";
           badge.className = "chip chip-video";
-          badge.setAttribute("title", "Esta faixa tem videoclipe oficial");
+          badge.setAttribute("aria-label", "Assistir ao videoclipe oficial de " + tr[0]);
           badge.textContent = "▶ vídeo";
           li.appendChild(badge);
           /* Painel do vídeo dentro da própria faixa — mesmo modelo do Pantera */
@@ -495,9 +520,10 @@
           vpFrame.className = "video-frame";
           videoPanel.appendChild(vpHead);
           videoPanel.appendChild(vpFrame);
-          (function(panelEl, btnEl, key){
+          (function(panelEl, btnEl, chipEl, key){
             btnEl.addEventListener("click", function(){ VideoPlayer.open(key, panelEl, btnEl); });
-          })(videoPanel, titleBtn, a.t + "|" + tr[0]);
+            chipEl.addEventListener("click", function(){ VideoPlayer.open(key, panelEl, btnEl); });
+          })(videoPanel, titleBtn, badge, a.t + "|" + tr[0]);
         } else if(src){
           titleBtn = document.createElement("button");
           titleBtn.type = "button";
@@ -539,6 +565,15 @@
     } else {
       alHead.textContent = a.note || "";
     }
+    var albumPlayBtn = document.getElementById("album-play");
+    if(albumPlayBtn){
+      var q = buildQueue(i);
+      albumPlayBtn.hidden = !q.length;
+      albumPlayBtn.onclick = function(){
+        queue = buildQueue(i);
+        if(queue.length) playQueueAt(0);
+      };
+    }
     alAudioSrc.innerHTML = "";
     if(audioInfo && audioInfo.item && playableCount){
       alAudioSrc.appendChild(document.createTextNode("Áudio via "));
@@ -578,19 +613,45 @@
         void panel.offsetWidth;
         panel.classList.add("flash");
         setTimeout(function(){ panel.classList.remove("flash"); }, 1700);
+        var heading = document.getElementById("al-heading");
+        if(heading) heading.focus({ preventScroll: true });
       }
     }
   }
   var tabBtns = document.querySelectorAll("#tabs button");
-  Array.prototype.forEach.call(tabBtns,function(btn){
+  function activateTab(btn, focusIt){
+    currentCat = btn.getAttribute("data-cat");
+    Array.prototype.forEach.call(tabBtns,function(b){
+      var on = b===btn;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+    });
+    var grid = document.getElementById("albums");
+    if(grid) grid.setAttribute("aria-labelledby", btn.id);
+    var first = -1;
+    albums.forEach(function(a,i){
+      if(first<0 && a.cat===currentCat && (currentEra==="todas" || eraOf(a)===currentEra)) first = i;
+    });
+    if(first>=0) pick(first);
+    if(focusIt) btn.focus();
+  }
+  Array.prototype.forEach.call(tabBtns,function(btn, idx){
+    btn.addEventListener("click",function(){ activateTab(btn, false); });
+    btn.addEventListener("keydown",function(e){
+      var dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if(!dir) return;
+      e.preventDefault();
+      var next = tabBtns[(idx + dir + tabBtns.length) % tabBtns.length];
+      activateTab(next, true);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-era]"),function(btn){
     btn.addEventListener("click",function(){
-      currentCat = btn.getAttribute("data-cat");
-      Array.prototype.forEach.call(tabBtns,function(b){
-        b.setAttribute("aria-selected", b===btn ? "true" : "false");
+      currentEra = btn.getAttribute("data-era");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-era]"),function(b){
+        b.setAttribute("aria-pressed", b===btn ? "true" : "false");
       });
-      var first = -1;
-      albums.forEach(function(a,i){ if(first<0 && a.cat===currentCat) first = i; });
-      if(first>=0) pick(first);
+      renderGrid();
     });
   });
   pick(2);
@@ -626,7 +687,7 @@
       document.removeEventListener("click", firstInteraction, true);
       var t = e.target;
       var visitorChoice = !!(t && t.closest &&
-        t.closest("#hplayer, .play-btn, .track-title, .clip-btn, .chip-video, .video-panel, .sb-video-btn"));
+        t.closest("#hplayer, .play-btn, .track-title, .clip-btn, .chip-video, .video-panel, .sb-video-btn, .sb-vcard, .photo-btn, .hino-btn, .story-play, #album-play, #reign-play, #reign-open"));
       if(visitorChoice || hasStarted || wantPlay || !audio.paused) return;
       queue = openingQueue;
       queuePos = pos;
@@ -642,6 +703,36 @@
     document.addEventListener("click", firstInteraction, true);
   })();
 
+  /* Hinos essenciais, histórias das músicas e banner Reign in Blood:
+     play direto no player global do topo. */
+  function playByName(albumTitle, trackTitle){
+    var ai = -1, ti = -1;
+    albums.forEach(function(a, i){ if(a.t === albumTitle) ai = i; });
+    if(ai < 0) return;
+    (albums[ai].tracks || []).forEach(function(tr, j){ if(tr[0] === trackTitle) ti = j; });
+    if(ti >= 0) selectTrack(ai, ti);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".hino-btn, .story-play"), function(btn){
+    btn.addEventListener("click", function(){
+      playByName(btn.getAttribute("data-album"), btn.getAttribute("data-track"));
+    });
+  });
+  var reignPlay = document.getElementById("reign-play");
+  if(reignPlay) reignPlay.addEventListener("click", function(){
+    playByName("Reign in Blood", "Angel of Death");
+  });
+  var reignOpen = document.getElementById("reign-open");
+  if(reignOpen) reignOpen.addEventListener("click", function(){
+    var ai = -1;
+    albums.forEach(function(a, i){ if(a.t === "Reign in Blood") ai = i; });
+    if(ai < 0) return;
+    if(currentCat !== "estudio"){
+      var tab = document.getElementById("tab-estudio");
+      if(tab) activateTab(tab, false);
+    }
+    pick(ai, true);
+  });
+
   /* Videoclipes: lista de atalhos que abre o álbum e expande o vídeo na
      tracklist — mesmo modelo do Pantera. Gerada a partir de OFFICIAL_VIDEOS,
      para listar todos os clipes cadastrados (não só os da galeria). */
@@ -656,10 +747,24 @@
         btn.type = "button";
         btn.className = "clip-btn";
         btn.setAttribute("aria-label", "Abrir o videoclipe oficial de " + track[0] + " na tracklist de " + album.t);
+        var thumb = document.createElement("span");
+        thumb.className = "clip-thumb";
+        var timg = document.createElement("img");
+        timg.src = "assets/img/clipe-" + OFFICIAL_VIDEOS[key] + ".jpg";
+        timg.alt = "";
+        timg.width = 480; timg.height = 360;
+        timg.loading = "lazy"; timg.decoding = "async";
+        timg.addEventListener("error", function(){ timg.remove(); });
         var vplay = document.createElement("span");
         vplay.className = "vplay";
         vplay.setAttribute("aria-hidden", "true");
         vplay.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
+        var selo = document.createElement("span");
+        selo.className = "clip-selo";
+        selo.textContent = "Oficial";
+        thumb.appendChild(timg);
+        thumb.appendChild(vplay);
+        thumb.appendChild(selo);
         var txt = document.createElement("span");
         var strong = document.createElement("strong");
         strong.textContent = track[0];
@@ -667,24 +772,27 @@
         small.textContent = album.t + " · " + album.y;
         txt.appendChild(strong);
         txt.appendChild(small);
-        btn.appendChild(vplay);
+        btn.appendChild(thumb);
         btn.appendChild(txt);
         btn.addEventListener("click", function(){
           if(currentCat !== album.cat){
             currentCat = album.cat;
             Array.prototype.forEach.call(tabBtns, function(b){
-              b.setAttribute("aria-selected", b.getAttribute("data-cat") === currentCat ? "true" : "false");
+              var on = b.getAttribute("data-cat") === currentCat;
+              b.setAttribute("aria-selected", on ? "true" : "false");
+              b.tabIndex = on ? 0 : -1;
             });
           }
           pick(albumIdx);
           var disc = document.getElementById("discografia");
-          if(disc) disc.scrollIntoView({ behavior: "smooth", block: "start" });
+          var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if(disc) disc.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
           setTimeout(function(){
             var row = null;
             trackRows.forEach(function(r){ if(r.albumIdx === albumIdx && r.trackIdx === trackIdx) row = r; });
             if(row && row.panel && row.titleBtn){
               VideoPlayer.open(key, row.panel, row.titleBtn);
-              if(row.li && row.li.scrollIntoView) row.li.scrollIntoView({ behavior: "smooth", block: "center" });
+              if(row.li && row.li.scrollIntoView) row.li.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
             }
           }, 350);
         });
