@@ -1,50 +1,224 @@
 /* ============================================================
    SLAYER — show-brasil.js
-   Vídeos do show em São Paulo (17/12/2026): fachada com
-   miniatura; o iframe do YouTube (nocookie) só é criado após
-   o clique, um vídeo por vez, pausando o player global do
-   topo. Se o vídeo estiver bloqueado, o card mantém o crédito
-   e o link para assistir na publicação original.
+   Vídeos do show em São Paulo (17/12/2026), todas as fontes.
+   Diretriz de formato:
+   - HORIZONTAIS em mosaico de miniaturas (YouTube/Dailymotion);
+   - VERTICAIS (reels/registros de celular) em carrossel lateral
+     com scroll-snap: no PC cabem quantos couberem na largura e
+     há setas; no celular, deslize com o dedo.
+   Clicar em qualquer item abre o vídeo maior DENTRO do site
+   (lightbox com youtube-nocookie / embed da fonte), um por vez,
+   pausando o player global do topo — nunca sai para fora.
+   Crédito e link da publicação original acompanham cada item.
+   Filtros por fonte e por banda sobre todos os registros.
    ============================================================ */
 (function(){
   "use strict";
-  var cards = Array.prototype.slice.call(document.querySelectorAll(".sb-video"));
-  if(!cards.length) return;
 
-  function closeOthers(except){
-    cards.forEach(function(card){
-      if(card === except) return;
-      var frame = card.querySelector(".sb-frame");
-      var btn = card.querySelector(".sb-video-btn");
-      if(frame && frame.querySelector("iframe")){
-        frame.innerHTML = "";
-        frame.hidden = true;
-      }
-      if(btn) btn.hidden = false;
+  var lb = document.getElementById("sb-lightbox");
+  var stage = document.getElementById("sb-lb-stage");
+  var lbTitle = document.getElementById("sb-lb-title");
+  var lbCredit = document.getElementById("sb-lb-credit");
+  var lbOriginal = document.getElementById("sb-lb-original");
+  var lbPrev = document.getElementById("sb-lb-prev");
+  var lbNext = document.getElementById("sb-lb-next");
+  var lbBox = lb ? lb.querySelector(".sb-lb-box") : null;
+  var lastFocus = null;
+  var current = null;
+
+  /* ---------- itens tocáveis ---------- */
+  function items(){
+    return Array.prototype.slice.call(
+      document.querySelectorAll(".sb-video, .sb-vcard")
+    );
+  }
+  function isVisible(el){
+    if(el.hidden) return false;
+    var group = el.closest(".sb-vgroup");
+    return !(group && group.hidden);
+  }
+  function visibleItems(){ return items().filter(isVisible); }
+
+  function metaOf(el){
+    var titleEl = el.querySelector("h4, strong");
+    var creditEl = el.querySelector(".sb-credit");
+    var linkEl = el.querySelector('a[href^="http"]');
+    var group = el.closest(".sb-vgroup");
+    return {
+      title: titleEl ? titleEl.textContent.trim() : "Vídeo do show",
+      credit: creditEl ? creditEl.textContent.trim() : "",
+      original: el.tagName === "A" ? el.href : (linkEl ? linkEl.href : "#"),
+      source: group ? group.getAttribute("data-source") : "",
+      vertical: el.getAttribute("data-format") === "vertical"
+    };
+  }
+
+  function embedUrl(el, meta){
+    var yt = el.getAttribute("data-youtube");
+    var dm = el.getAttribute("data-dailymotion");
+    if(yt) return "https://www.youtube-nocookie.com/embed/" + yt + "?autoplay=1&rel=0&playsinline=1";
+    if(dm) return "https://www.dailymotion.com/embed/video/" + dm + "?autoplay=1";
+    var url = meta.original;
+    if(meta.source === "instagram") return url.replace(/\/?$/, "/") + "embed/";
+    if(meta.source === "threads") return url.replace(/\/?$/, "") + "/embed";
+    if(meta.source === "facebook"){
+      var plugin = /\/posts\//.test(url) ? "post" : "video";
+      return "https://www.facebook.com/plugins/" + plugin + ".php?href=" +
+        encodeURIComponent(url) + "&show_text=false&width=430";
+    }
+    return url;
+  }
+
+  /* ---------- lightbox ---------- */
+  function openLightbox(el){
+    if(!lb) return;
+    var meta = metaOf(el);
+    current = el;
+    lastFocus = document.activeElement;
+    if(window.SLAYER_PAUSE_AUDIO) window.SLAYER_PAUSE_AUDIO();
+    if(typeof VideoPlayer !== "undefined" && VideoPlayer.isOpen()) VideoPlayer.close();
+
+    lbTitle.textContent = meta.title;
+    lbCredit.textContent = meta.credit;
+    lbOriginal.href = meta.original;
+    lbBox.classList.toggle("is-vertical", meta.vertical);
+
+    var iframe = document.createElement("iframe");
+    iframe.src = embedUrl(el, meta);
+    iframe.title = meta.title + (meta.credit ? " — " + meta.credit : "");
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    stage.innerHTML = "";
+    stage.appendChild(iframe);
+
+    lb.hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    updateNav();
+    var closeBtn = lb.querySelector(".sb-lb-close");
+    if(closeBtn) closeBtn.focus();
+  }
+
+  function closeLightbox(){
+    if(!lb || lb.hidden) return;
+    stage.innerHTML = "";
+    lb.hidden = true;
+    current = null;
+    document.documentElement.style.overflow = "";
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  function step(dir){
+    var list = visibleItems();
+    var i = list.indexOf(current);
+    if(i === -1) return;
+    var next = list[i + dir];
+    if(next) openLightbox(next);
+  }
+  function updateNav(){
+    var list = visibleItems();
+    var i = list.indexOf(current);
+    if(lbPrev) lbPrev.disabled = i <= 0;
+    if(lbNext) lbNext.disabled = i === -1 || i >= list.length - 1;
+  }
+
+  items().forEach(function(el){
+    var target = el.classList.contains("sb-vcard") ? el : el.querySelector(".sb-video-btn");
+    if(!target) return;
+    target.addEventListener("click", function(ev){
+      ev.preventDefault();
+      openLightbox(el);
+    });
+  });
+
+  if(lb){
+    Array.prototype.forEach.call(lb.querySelectorAll("[data-lb-close]"), function(el){
+      el.addEventListener("click", closeLightbox);
+    });
+    if(lbPrev) lbPrev.addEventListener("click", function(){ step(-1); });
+    if(lbNext) lbNext.addEventListener("click", function(){ step(1); });
+    document.addEventListener("keydown", function(ev){
+      if(lb.hidden) return;
+      if(ev.key === "Escape") closeLightbox();
+      else if(ev.key === "ArrowLeft") step(-1);
+      else if(ev.key === "ArrowRight") step(1);
     });
   }
 
-  cards.forEach(function(card){
-    var btn = card.querySelector(".sb-video-btn");
-    var frame = card.querySelector(".sb-frame");
-    if(!btn || !frame) return;
-    btn.addEventListener("click", function(){
-      var id = card.getAttribute("data-youtube");
-      if(!id) return;
-      closeOthers(card);
-      if(window.SLAYER_PAUSE_AUDIO) window.SLAYER_PAUSE_AUDIO();
-      if(typeof VideoPlayer !== "undefined" && VideoPlayer.isOpen()) VideoPlayer.close();
-      var iframe = document.createElement("iframe");
-      iframe.src = "https://www.youtube-nocookie.com/embed/" + id +
-        "?autoplay=1&rel=0&playsinline=1";
-      iframe.title = btn.getAttribute("aria-label") || "Vídeo do show do Slayer em São Paulo";
-      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-      iframe.allowFullscreen = true;
-      iframe.referrerPolicy = "strict-origin-when-cross-origin";
-      frame.innerHTML = "";
-      frame.appendChild(iframe);
-      frame.hidden = false;
-      btn.hidden = true;
-    });
+  /* ---------- carrosséis verticais ---------- */
+  var carousels = Array.prototype.slice.call(document.querySelectorAll("[data-carousel]"));
+  function updateArrows(car){
+    var track = car.querySelector(".sb-track");
+    var prev = car.querySelector(".sb-car-prev");
+    var next = car.querySelector(".sb-car-next");
+    if(!track) return;
+    var max = track.scrollWidth - track.clientWidth - 4;
+    if(prev) prev.disabled = track.scrollLeft <= 4;
+    if(next) next.disabled = track.scrollLeft >= max;
+  }
+  carousels.forEach(function(car){
+    var track = car.querySelector(".sb-track");
+    var prev = car.querySelector(".sb-car-prev");
+    var next = car.querySelector(".sb-car-next");
+    if(!track) return;
+    function page(dir){
+      track.scrollBy({ left: dir * Math.max(track.clientWidth * 0.85, 240), behavior: "smooth" });
+    }
+    if(prev) prev.addEventListener("click", function(){ page(-1); });
+    if(next) next.addEventListener("click", function(){ page(1); });
+    track.addEventListener("scroll", function(){ updateArrows(car); }, { passive: true });
+    updateArrows(car);
   });
+  window.addEventListener("resize", function(){
+    carousels.forEach(updateArrows);
+  });
+
+  /* ---------- filtros por fonte e por banda ---------- */
+  var groups = Array.prototype.slice.call(document.querySelectorAll(".sb-vgroup"));
+  var srcBtns = Array.prototype.slice.call(document.querySelectorAll("[data-filter-source]"));
+  var bandBtns = Array.prototype.slice.call(document.querySelectorAll("[data-filter-band]"));
+  var status = document.getElementById("sb-filter-status");
+  if(!groups.length || !srcBtns.length) return;
+  var curSource = "todas", curBand = "todas";
+
+  function apply(){
+    closeLightbox();
+    var visible = 0;
+    groups.forEach(function(group){
+      var sourceOk = curSource === "todas" || group.getAttribute("data-source") === curSource;
+      var groupItems = group.querySelectorAll(".sb-video, .sb-vcard");
+      var groupVisible = 0;
+      Array.prototype.forEach.call(groupItems, function(item){
+        var bands = (item.getAttribute("data-band") || "").split(" ");
+        var bandOk = curBand === "todas" || bands.indexOf(curBand) !== -1;
+        var show = sourceOk && bandOk;
+        item.hidden = !show;
+        if(show) groupVisible++;
+      });
+      group.hidden = groupVisible === 0;
+      visible += groupVisible;
+    });
+    carousels.forEach(function(car){
+      var track = car.querySelector(".sb-track");
+      if(track) track.scrollLeft = 0;
+      updateArrows(car);
+    });
+    if(status){
+      status.textContent = (curSource === "todas" && curBand === "todas")
+        ? ""
+        : visible + (visible === 1 ? " registro exibido." : " registros exibidos.");
+    }
+  }
+
+  function wire(btns, attr, set){
+    btns.forEach(function(btn){
+      btn.addEventListener("click", function(){
+        btns.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+        set(btn.getAttribute(attr));
+        apply();
+      });
+    });
+  }
+  wire(srcBtns, "data-filter-source", function(v){ curSource = v; });
+  wire(bandBtns, "data-filter-band", function(v){ curBand = v; });
 })();
