@@ -436,6 +436,7 @@
     });
     var eraStatus = document.getElementById("era-status");
     if(eraStatus) eraStatus.textContent = currentEra === "todas" ? "" :
+      shown === 0 ? "Nenhum álbum desta categoria nesta era — troque a era ou a categoria." :
       shown + (shown === 1 ? " álbum nesta era." : " álbuns nesta era.");
   }
   function pick(i, scrollToTracklist){
@@ -687,7 +688,7 @@
       document.removeEventListener("click", firstInteraction, true);
       var t = e.target;
       var visitorChoice = !!(t && t.closest &&
-        t.closest("#hplayer, .play-btn, .track-title, .clip-btn, .chip-video, .video-panel, .sb-video-btn, .sb-vcard, .photo-btn, .hino-btn, .story-play, #album-play, #reign-play, #reign-open"));
+        t.closest("#hplayer, .play-btn, .track-title, .clip-btn, .chip-video, .video-panel, .sb-video-btn, .sb-vcard, .photo-btn, .hino-btn, .story-play, .story-toggle, #album-play, #reign-play, #reign-open"));
       if(visitorChoice || hasStarted || wantPlay || !audio.paused) return;
       queue = openingQueue;
       queuePos = pos;
@@ -715,6 +716,23 @@
   Array.prototype.forEach.call(document.querySelectorAll(".hino-btn, .story-play"), function(btn){
     btn.addEventListener("click", function(){
       playByName(btn.getAttribute("data-album"), btn.getAttribute("data-track"));
+    });
+  });
+
+  /* Histórias das músicas: botão expansível de verdade (aria-expanded +
+     corpo ocultável). No HTML o texto vem aberto (sem JS, lê-se tudo);
+     aqui recolhe e o clique no título expande/recolhe cada história. */
+  Array.prototype.forEach.call(document.querySelectorAll(".story"), function(story){
+    var toggle = story.querySelector(".story-toggle");
+    var body = story.querySelector(".story-body");
+    if(!toggle || !body) return;
+    body.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.addEventListener("click", function(){
+      var open = body.hidden;
+      body.hidden = !open;
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      story.classList.toggle("open", open);
     });
   });
   var reignPlay = document.getElementById("reign-play");
