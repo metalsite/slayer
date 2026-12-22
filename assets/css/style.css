@@ -460,3 +460,120 @@
   @media (max-width:640px){
     .back-to-top{right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:56px;height:56px}
   }
+
+  /* ===== Reformulação portal de fã ===== */
+  .skip-link{position:absolute;left:16px;top:-60px;z-index:90;background:var(--red);color:#fff;padding:12px 18px;font-weight:700;text-decoration:none;transition:top .2s ease}
+  .skip-link:focus{top:12px;color:#fff}
+  .alias{display:block;height:0;scroll-margin-top:196px}
+  @media (min-width:1001px){.alias{scroll-margin-top:84px}}
+  .hero .inner{padding:110px 20px 64px}
+  .hero img.bg{opacity:.62}
+  .hero-meta{font-family:"Barlow Condensed",sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.16em;color:#e8e2d2;margin:0 0 26px;font-size:1.02rem}
+  .hero-ctas{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+  .hero-ctas .cta.ghost{margin-left:0}
+  button.cta{border:0;cursor:pointer}
+  button.cta.ghost{border:2px solid #f2f0ea}
+  section{padding:58px 0}
+  .lede{font-size:1.14rem}
+  /* Hinos tocáveis */
+  .hinos{padding:38px 0 8px}
+  .hinos-h{font-size:clamp(1.6rem,4vw,2.2rem)}
+  .hino-rail{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+  .hino-btn{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:12px 16px;cursor:pointer;font-family:inherit;transition:border-color .2s ease}
+  .hino-btn:hover{border-color:var(--red-bright)}
+  .hino-play{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:var(--red);display:inline-flex;align-items:center;justify-content:center}
+  .hino-play svg{width:16px;height:16px;fill:#fff;margin-left:2px}
+  .hino-btn:hover .hino-play{background:var(--red-bright)}
+  .hino-txt strong{display:block;font-size:1.05rem;line-height:1.2}
+  .hino-txt small{color:var(--muted)}
+  /* Fotos clicáveis */
+  .photo-btn{display:block;width:100%;padding:0;border:0;background:#000;cursor:zoom-in}
+  .photo-btn img{width:100%}
+  .sb-lb-box.is-photo .sb-lb-stage{aspect-ratio:auto;background:#000}
+  .sb-lb-photo{width:100%;height:auto;max-height:72dvh;object-fit:contain}
+  /* Levantamento recolhido */
+  .levantamento{margin:10px 0 4px;max-width:72ch}
+  .levantamento summary{cursor:pointer;color:#ff8f96;font-weight:600;padding:8px 0;min-height:44px}
+  .levantamento p{color:var(--muted);font-size:.95rem;margin:4px 0 10px}
+  /* Carrossel: progresso + contador */
+  .sb-car-meta{display:flex;align-items:center;gap:12px;margin-top:2px}
+  .sb-car-bar{flex:1;height:3px;background:#ffffff1f;display:block}
+  .sb-car-bar i{display:block;height:100%;width:0;background:var(--red-bright);transition:width .15s linear}
+  .sb-car-count{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.1em;color:var(--muted);font-size:.9rem;white-space:nowrap}
+  /* Banner Reign in Blood */
+  .reign-grid{display:grid;grid-template-columns:340px 1fr;gap:40px;align-items:center}
+  .reign-cover{width:100%;aspect-ratio:1;object-fit:cover;border:1px solid var(--line)}
+  .reign-tracks{color:var(--muted);font-weight:600;margin:18px 0 24px;max-width:56ch}
+  @media (max-width:760px){.reign-grid{grid-template-columns:1fr;gap:22px}.reign-cover{max-width:300px}}
+  /* Discografia: muro de capas + selos */
+  .albums{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+  .albums button{border:1px solid var(--line)}
+  .cover-badges{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap}
+  .cover-badge{background:#000000d9;color:#fff;font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.08em;font-size:.8rem;padding:3px 9px;border:1px solid #ffffff40}
+  .cover-badge.video{color:#ff9c9c;border-color:#c1111f99}
+  .cover-badge.muted{color:var(--muted)}
+  .era-filters{margin-top:10px}
+  .album-panel{border:1px solid var(--line)}
+  .album-panel h3:focus{outline:none;color:#ff8f96}
+  #album-play{margin:14px 0 4px}
+  #album-play[hidden]{display:none}
+  .chip-video{cursor:pointer;min-height:32px}
+  .chip-video:hover{background:var(--red);color:#fff}
+  /* Videoclipes com miniatura */
+  .clip-list{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+  .clip-btn{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border-radius:0}
+  .clip-thumb{position:relative;display:block;aspect-ratio:16/9;background:#000;overflow:hidden}
+  .clip-thumb img{width:100%;height:100%;object-fit:cover;opacity:.92}
+  .clip-btn:hover .clip-thumb img{opacity:1}
+  .clip-thumb .vplay{position:absolute;inset:0;margin:auto;width:54px;height:54px}
+  .clip-selo{position:absolute;top:8px;left:8px;background:var(--red);color:#fff;font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem;padding:3px 9px}
+  .clip-btn>span:last-child{padding:12px 16px 14px}
+  /* Banda: 6 integrantes */
+  .members-6{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .member{border:1px solid var(--line)}
+  .member-memorial{border-color:#8f0d1866}
+  .member-more{margin-top:12px}
+  .member-more summary{cursor:pointer;color:#ff8f96;font-weight:600;padding:10px 0;min-height:44px}
+  .member-more p{margin:0 0 10px}
+  .member-credit{color:var(--muted);font-size:.88rem}
+  .memorial-line{font-family:"Metal Mania",serif;font-size:1.35rem;color:#ff8f96}
+  .member .songs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .member .songs span{border:1px solid #ffffff40;padding:4px 10px;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.1em;font-weight:600;font-size:.85rem}
+  /* História */
+  .bio-cols{align-items:center;margin-top:8px}
+  .tl-panel{border:1px solid var(--line);border-left:3px solid var(--blood)}
+  .tl-source{color:var(--muted);font-size:.88rem;margin-top:12px!important}
+  .years button{min-height:48px;border:1px solid #ffffff40}
+  .story-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .story{border:1px solid var(--line);background:var(--panel);padding:6px 18px 14px}
+  .story summary{cursor:pointer;padding:12px 0;min-height:48px;list-style:none}
+  .story summary::-webkit-details-marker{display:none}
+  .story summary span{font-family:"Metal Mania",serif;font-size:1.35rem;text-transform:uppercase;display:block;line-height:1.1}
+  .story summary small{color:var(--muted);font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.12em;font-weight:600}
+  .story summary:hover span{color:var(--red-bright)}
+  .story p{color:#e6e1d4;margin:0 0 12px;font-size:.98rem}
+  .story-foot{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:.88rem}
+  .story-play{background:var(--red);color:#fff;border:0;min-height:44px;padding:9px 18px;font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.12em;cursor:pointer}
+  .story-play:hover{background:var(--red-bright)}
+  .curio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .curio{border:1px solid var(--line);background:var(--panel);padding:18px 20px}
+  .curio strong{font-size:1.05rem}
+  .curio p{color:#d8d2c2;margin:6px 0 10px;font-size:.98rem}
+  .curio span{color:var(--muted);font-size:.88rem}
+  /* Arquivo */
+  .gallery figure{border:1px solid var(--line)}
+  .archive-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .archive-card{display:block;border:1px solid var(--line);background:var(--panel);padding:18px 20px;text-decoration:none;color:var(--ink);transition:border-color .2s ease}
+  a.archive-card:hover{border-color:var(--red-bright);color:var(--ink)}
+  .archive-card .sb-net{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:#ff8f96;font-size:.85rem}
+  .archive-card strong{display:block;font-size:1.08rem;margin:6px 0;line-height:1.3}
+  .archive-card p{color:var(--muted);margin:0 0 8px;font-size:.96rem}
+  /* Cards discretos: sem topo vermelho em tudo */
+  .sb-hero,.sb-setlist>div,.sb-vcard{border:1px solid var(--line);border-top:1px solid var(--line)}
+  .sb-photos figure,.sb-video{border:1px solid var(--line)}
+  .sb-facts span,.reign .facts span{border:1px solid #ffffff33}
+  @media (max-width:760px){
+    .hero .inner{padding:64px 20px 44px}
+    .albums{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
+    .members-6,.story-grid,.curio-grid,.archive-grid{grid-template-columns:1fr}
+  }
