@@ -585,3 +585,33 @@
     .albums{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
     .members-6,.story-grid,.curio-grid,.archive-grid{grid-template-columns:1fr}
   }
+
+  /* ===== Espaços publicitários (DESLIGADOS) =====
+     Reservados no HTML entre a Discografia e os Videoclipes e no
+     rodapé. Com <body data-ads="off"> (padrão) ficam em
+     display:none: nenhum pixel, margem ou caixa vazia na página.
+     Para ativar, troque a flag para data-ads="on" no index.html e
+     cole o código do anúncio dentro de .ad-slot__inner — o banner
+     entra centrado, com rótulo discreto e altura já reservada
+     (90px no computador, 100px no celular) para não empurrar o
+     conteúdo quando carregar. */
+  .ad-slot{display:none}
+  body[data-ads="on"] .ad-slot{
+    display:block;width:min(728px,100%);margin:0 auto;padding:0 20px;
+    text-align:center;
+  }
+  body[data-ads="on"] .ad-slot--footer{padding:0;margin:28px auto 8px}
+  .ad-slot__label{
+    display:block;margin-bottom:6px;color:var(--muted);
+    font-family:"Barlow Condensed",sans-serif;font-weight:600;
+    font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;
+  }
+  .ad-slot__inner{
+    min-height:90px;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .ad-slot__inner>*{max-width:100%}
+  .ad-slot__inner img,.ad-slot__inner iframe{display:block;max-width:100%}
+  @media (max-width:640px){
+    .ad-slot__inner{min-height:100px}
+  }
