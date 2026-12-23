@@ -62,7 +62,7 @@
     if(meta.source === "instagram") return url.replace(/\/?$/, "/") + "embed/";
     if(meta.source === "threads") return url.replace(/\/?$/, "") + "/embed";
     if(meta.source === "facebook"){
-      var plugin = /\/posts\//.test(url) ? "post" : "video";
+      var plugin = /\/posts\/|\/permalink\//.test(url) ? "post" : "video";
       return "https://www.facebook.com/plugins/" + plugin + ".php?href=" +
         encodeURIComponent(url) + "&show_text=false&width=430";
     }
