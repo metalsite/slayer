@@ -615,3 +615,28 @@
   @media (max-width:640px){
     .ad-slot__inner{min-height:100px}
   }
+
+  /* ===== Tour 2026 — outros países (separada do show de SP) ===== */
+  .tour2026{background:radial-gradient(820px 420px at 12% 0%,#8f0d1840,transparent 70%),radial-gradient(700px 380px at 92% 40%,#8f0d1826,transparent 70%),#070708}
+  .tour-facts span{display:inline-flex;align-items:center;gap:7px}
+  .tour-facts img,.sb-filters button img{width:20px;height:14px;object-fit:cover;border:1px solid #ffffff40;vertical-align:-2px;margin-right:6px}
+  .tour-facts img{margin-right:0}
+  .tour-country-head{display:flex;align-items:center;gap:12px;font-size:clamp(1.5rem,3.4vw,2.1rem);text-transform:uppercase;margin:0}
+  .tour-country-head img{width:38px;height:27px;object-fit:cover;border:1px solid #ffffff40}
+  .tour-country-head span{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.12em;color:#ff8f96;font-size:.95rem}
+  .tour-country-note{margin:4px 0 14px}
+  .tour-sub{font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:#ff8f96;font-size:.95rem;margin:20px 0 10px}
+  .tour-tags{display:flex;flex-wrap:wrap;gap:5px;margin:9px 16px 7px}
+  .tour-tag{display:inline-flex;align-items:center;font-family:"Barlow Condensed",sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.07em;font-size:.74rem;line-height:1.25;color:#e8e2e2;background:#ffffff10;border:1px solid #ffffff2e;padding:2px 7px}
+  .tour-tag img{width:18px;height:13px;object-fit:cover;border:1px solid #ffffff40;margin-right:6px}
+  .tour-tag-country{color:#fff;background:var(--blood);border-color:#ff596166;font-weight:700}
+  .sb-vcard .tour-tags{margin:10px 0 0}
+  .sb-vcard .tour-tag{font-size:.68rem;padding:2px 6px}
+  .tour2026 .sb-vcard{aspect-ratio:9/15.5}
+  .tour-subgroup[hidden]{display:none!important}
+  .sb-lb-stage video{width:100%;height:100%;display:block;background:#000}
+  @media (max-width:640px){
+    .tour2026 .sb-vcard{aspect-ratio:9/16.5}
+    .tour2026 .sb-track>*{flex-basis:min(72vw,248px)}
+    .tour-tags{margin:8px 12px 6px}
+  }
