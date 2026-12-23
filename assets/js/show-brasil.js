@@ -1,6 +1,9 @@
 /* ============================================================
    SLAYER — show-brasil.js
-   Vídeos do show em São Paulo (17/12/2026), todas as fontes.
+   Vídeos do show em São Paulo (17/12/2026) e, em subseção
+   separada, da Tour 2026 nos outros países (tags de país,
+   cidade, local e data em cada card). Filtros e navegação
+   do lightbox têm escopo por seção: SP e tour não se misturam.
    Diretriz de formato:
    - HORIZONTAIS em mosaico de miniaturas (YouTube/Dailymotion);
    - VERTICAIS (reels/registros de celular) em carrossel lateral
@@ -37,18 +40,34 @@
     var group = el.closest(".sb-vgroup");
     return !(group && group.hidden);
   }
-  function visibleItems(){ return items().filter(isVisible); }
+  /* Escopo por seção: Anterior/Próximo navega só entre os itens
+     visíveis da mesma seção (show de SP ou Tour 2026). */
+  function sectionOf(el){
+    return el ? el.closest("#show-brasil, #tour-2026") : null;
+  }
+  function visibleItems(){
+    var section = sectionOf(current);
+    return items().filter(function(el){
+      return isVisible(el) && (!section || sectionOf(el) === section);
+    });
+  }
 
   function metaOf(el){
     var titleEl = el.querySelector("h4, strong");
     var creditEl = el.querySelector(".sb-credit");
     var linkEl = el.querySelector('a[href^="http"]');
     var group = el.closest(".sb-vgroup");
+    var tagsEl = el.querySelector(".tour-tags");
+    var tags = tagsEl ? Array.prototype.map.call(
+      tagsEl.querySelectorAll(".tour-tag"),
+      function(t){ return t.textContent.trim(); }).join(" · ") : "";
+    var credit = creditEl ? creditEl.textContent.trim() : "";
     return {
       title: titleEl ? titleEl.textContent.trim() : "Vídeo do show",
-      credit: creditEl ? creditEl.textContent.trim() : "",
+      credit: tags ? (credit ? credit + " — " + tags : tags) : credit,
       original: el.tagName === "A" ? el.href : (linkEl ? linkEl.href : "#"),
-      source: group ? group.getAttribute("data-source") : "",
+      source: el.getAttribute("data-source") ||
+        (group ? group.getAttribute("data-source") : ""),
       vertical: el.getAttribute("data-format") === "vertical"
     };
   }
@@ -85,14 +104,27 @@
     lbOriginal.href = meta.original;
     lbBox.classList.toggle("is-vertical", meta.vertical);
 
-    var iframe = document.createElement("iframe");
-    iframe.src = embedUrl(el, meta);
-    iframe.title = meta.title + (meta.credit ? " — " + meta.credit : "");
-    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-    iframe.allowFullscreen = true;
-    iframe.referrerPolicy = "strict-origin-when-cross-origin";
     stage.innerHTML = "";
-    stage.appendChild(iframe);
+    var mp4 = el.getAttribute("data-mp4");
+    if(mp4){
+      /* Arquivo próprio da fonte (Bogotá Suena): toca aqui mesmo. */
+      var video = document.createElement("video");
+      video.src = mp4;
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      video.title = meta.title + (meta.credit ? " — " + meta.credit : "");
+      stage.appendChild(video);
+    } else {
+      var iframe = document.createElement("iframe");
+      iframe.src = embedUrl(el, meta);
+      iframe.title = meta.title + (meta.credit ? " — " + meta.credit : "");
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      stage.appendChild(iframe);
+    }
 
     lb.hidden = false;
     document.documentElement.style.overflow = "hidden";
@@ -230,52 +262,79 @@
     carousels.forEach(updateArrows);
   });
 
-  /* ---------- filtros por fonte e por banda ---------- */
-  var groups = Array.prototype.slice.call(document.querySelectorAll(".sb-vgroup"));
-  var srcBtns = Array.prototype.slice.call(document.querySelectorAll("[data-filter-source]"));
-  var bandBtns = Array.prototype.slice.call(document.querySelectorAll("[data-filter-band]"));
-  var status = document.getElementById("sb-filter-status");
-  if(!groups.length || !srcBtns.length) return;
-  var curSource = "todas", curBand = "todas";
+  /* ---------- filtros com escopo por seção ----------
+     Show de SP: fonte + banda. Tour 2026: país + banda.
+     Cada seção filtra só os próprios itens/grupos/carrosséis. */
+  function itemSource(item){
+    if(item.getAttribute("data-source")) return item.getAttribute("data-source");
+    var group = item.closest(".sb-vgroup");
+    return group ? group.getAttribute("data-source") : "";
+  }
+  function setupFilters(sectionId, statusId){
+    var section = document.getElementById(sectionId);
+    if(!section) return;
+    var status = document.getElementById(statusId);
+    var state = { source: "todas", country: "todos", band: "todas" };
+    var groups = Array.prototype.slice.call(section.querySelectorAll(".sb-vgroup"));
 
-  function apply(){
-    closeLightbox();
-    var visible = 0;
-    groups.forEach(function(group){
-      var sourceOk = curSource === "todas" || group.getAttribute("data-source") === curSource;
-      var groupItems = group.querySelectorAll(".sb-video, .sb-vcard");
-      var groupVisible = 0;
-      Array.prototype.forEach.call(groupItems, function(item){
-        var bands = (item.getAttribute("data-band") || "").split(" ");
-        var bandOk = curBand === "todas" || bands.indexOf(curBand) !== -1;
-        var show = sourceOk && bandOk;
-        item.hidden = !show;
-        if(show) groupVisible++;
+    function apply(){
+      closeLightbox();
+      var visible = 0;
+      groups.forEach(function(group){
+        var groupItems = group.querySelectorAll(".sb-video, .sb-vcard");
+        var groupVisible = 0;
+        Array.prototype.forEach.call(groupItems, function(item){
+          var sourceOk = state.source === "todas" || itemSource(item) === state.source;
+          var countryOk = state.country === "todos" ||
+            item.getAttribute("data-country") === state.country;
+          var bands = (item.getAttribute("data-band") || "").split(" ");
+          var bandOk = state.band === "todas" || bands.indexOf(state.band) !== -1;
+          var show = sourceOk && countryOk && bandOk;
+          item.hidden = !show;
+          if(show) groupVisible++;
+        });
+        /* Subgrupos (horizontais/verticais da tour) somem se vazios. */
+        Array.prototype.forEach.call(
+          group.querySelectorAll(".tour-subgroup"), function(sub){
+            var any = Array.prototype.some.call(
+              sub.querySelectorAll(".sb-video, .sb-vcard"),
+              function(item){ return !item.hidden; });
+            sub.hidden = !any;
+          });
+        group.hidden = groupVisible === 0;
+        visible += groupVisible;
       });
-      group.hidden = groupVisible === 0;
-      visible += groupVisible;
-    });
-    carousels.forEach(function(car){
-      var track = car.querySelector(".sb-track");
-      if(track) track.scrollLeft = 0;
-      updateArrows(car);
-    });
-    if(status){
-      status.textContent = (curSource === "todas" && curBand === "todas")
-        ? ""
-        : visible + (visible === 1 ? " registro exibido." : " registros exibidos.");
+      Array.prototype.forEach.call(
+        section.querySelectorAll("[data-carousel]"), function(car){
+          var track = car.querySelector(".sb-track");
+          if(track) track.scrollLeft = 0;
+          updateArrows(car);
+        });
+      if(status){
+        var filtered = state.source !== "todas" || state.country !== "todos" ||
+          state.band !== "todas";
+        status.textContent = !filtered ? ""
+          : visible + (visible === 1 ? " registro exibido." : " registros exibidos.");
+      }
     }
-  }
 
-  function wire(btns, attr, set){
-    btns.forEach(function(btn){
-      btn.addEventListener("click", function(){
-        btns.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
-        set(btn.getAttribute(attr));
-        apply();
+    function wire(attr, key){
+      var btns = Array.prototype.slice.call(
+        section.querySelectorAll("[" + attr + "]"));
+      btns.forEach(function(btn){
+        btn.addEventListener("click", function(){
+          btns.forEach(function(b){
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          state[key] = btn.getAttribute(attr);
+          apply();
+        });
       });
-    });
+    }
+    wire("data-filter-source", "source");
+    wire("data-filter-country", "country");
+    wire("data-filter-band", "band");
   }
-  wire(srcBtns, "data-filter-source", function(v){ curSource = v; });
-  wire(bandBtns, "data-filter-band", function(v){ curBand = v; });
+  setupFilters("show-brasil", "sb-filter-status");
+  setupFilters("tour-2026", "tour-filter-status");
 })();
